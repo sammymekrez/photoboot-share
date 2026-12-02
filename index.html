@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090A0F" />
+  <title>Studio Photobooth — Votre souvenir</title>
+  <style>
+    :root {
+      --bg: #090A0F;
+      --surface: rgba(22, 24, 34, 0.9);
+      --elevated: rgba(26, 29, 41, 0.9);
+      --gold: #E5C17B;
+      --gold-bright: #F6E2B3;
+      --gold-deep: #B98E45;
+      --gold-border: rgba(229, 193, 123, 0.42);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --text: #F6F7FB;
+      --text-secondary: #A3A8BD;
+      --text-muted: #6E738A;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 28px;
+      background:
+        radial-gradient(circle at 50% 8%, rgba(229, 193, 123, 0.17), transparent 48%),
+        radial-gradient(circle at 88% 92%, rgba(92, 124, 250, 0.11), transparent 45%),
+        linear-gradient(180deg, #0E1018 0%, var(--bg) 55%, #07080C 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--gold-border);
+      border-radius: 28px;
+      padding: 24px 20px 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      background: rgba(229, 193, 123, 0.13);
+      border: 1px solid var(--gold-border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .photo-stage {
+      position: relative;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 18px;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-stage img {
+      display: block;
+      max-width: 100%;
+      max-height: 58dvh;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+      -webkit-touch-callout: default;
+      user-select: auto;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .photo-stage img.loaded {
+      opacity: 1;
+    }
+
+    .loader {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid rgba(229, 193, 123, 0.2);
+      border-top-color: var(--gold);
+      animation: spin 0.9s linear infinite;
+      position: absolute;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+      color: #090A0F;
+      background: linear-gradient(90deg, var(--gold-bright), var(--gold), var(--gold-deep));
+      box-shadow: 0 10px 26px rgba(229, 193, 123, 0.22);
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.65; cursor: wait; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: var(--elevated);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .btn-secondary:active { transform: scale(0.98); }
+
+    .tip {
+      margin: 14px 4px 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      padding: 24px 8px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">✦ Studio Photobooth</div>
+    <h1 id="event-title">Votre souvenir est prêt</h1>
+    <p id="event-subtitle" class="subtitle">Enregistrez ou partagez votre bandelette photo</p>
+
+    <div id="content-ready">
+      <div class="photo-stage">
+        <div id="loader" class="loader" aria-hidden="true"></div>
+        <img id="photo" alt="Bandelette Photobooth" crossorigin="anonymous" />
+      </div>
+
+      <div class="actions">
+        <button id="share-btn" type="button" class="btn-primary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span id="share-btn-label">Enregistrer / Partager</span>
+        </button>
+
+        <a id="download-link" class="btn-secondary" download="Photobooth.jpg">
+          <span>Télécharger le fichier HD</span>
+        </a>
+      </div>
+
+      <p id="tip-text" class="tip">
+        Astuce : sur iPhone, choisissez « Enregistrer l'image » (ou appuyez longuement sur la photo).
+      </p>
+    </div>
+
+    <div id="content-empty" class="empty-state hidden">
+      Scannez le QR Code affiché sur la tablette du photobooth pour afficher et télécharger votre souvenir photo.
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawImg = params.get("img") || "";
+      const title = (params.get("title") || "").trim();
+      const sub = (params.get("sub") || "").trim();
+
+      const titleEl = document.getElementById("event-title");
+      const subEl = document.getElementById("event-subtitle");
+      const readyEl = document.getElementById("content-ready");
+      const emptyEl = document.getElementById("content-empty");
+      const imgEl = document.getElementById("photo");
+      const loaderEl = document.getElementById("loader");
+      const shareBtn = document.getElementById("share-btn");
+      const shareBtnLabel = document.getElementById("share-btn-label");
+      const downloadLink = document.getElementById("download-link");
+
+      if (title) {
+        titleEl.textContent = title;
+        document.title = title + " — Photobooth";
+      }
+      if (sub) {
+        subEl.textContent = sub;
+      }
+
+      // Sécurité : n'accepte que les liens HTTPS Cloudinary officiels
+      const isValidCloudinary = /^https:\/\/res\.cloudinary\.com\/[a-zA-Z0-9_-]+\/image\/upload\//.test(rawImg);
+
+      if (!isValidCloudinary) {
+        readyEl.classList.add("hidden");
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+
+      // Lien de téléchargement forcé natif Cloudinary (fl_attachment)
+      const attachmentUrl = rawImg.includes("/fl_attachment")
+        ? rawImg
+        : rawImg.replace("/image/upload/", "/image/upload/fl_attachment:Photobooth/");
+
+      downloadLink.href = attachmentUrl;
+
+      imgEl.onload = function () {
+        loaderEl.classList.add("hidden");
+        imgEl.classList.add("loaded");
+      };
+      imgEl.onerror = function () {
+        loaderEl.classList.add("hidden");
+      };
+      imgEl.src = rawImg;
+
+      const isMobileShareSupported = typeof navigator.share === "function" && typeof navigator.canShare === "function";
+      if (!isMobileShareSupported) {
+        shareBtnLabel.textContent = "Télécharger la photo";
+        downloadLink.classList.add("hidden");
+      }
+
+      shareBtn.addEventListener("click", async function () {
+        if (!isMobileShareSupported) {
+          window.location.href = attachmentUrl;
+          return;
+        }
+
+        const originalText = shareBtnLabel.textContent;
+        shareBtn.disabled = true;
+        shareBtnLabel.textContent = "Préparation…";
+
+        try {
+          const response = await fetch(rawImg, { mode: "cors" });
+          const blob = await response.blob();
+          const file = new File([blob], "Photobooth.jpg", { type: "image/jpeg" });
+
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: title || "Souvenir Photobooth"
+            });
+          } else {
+            window.location.href = attachmentUrl;
+          }
+        } catch (err) {
+          // Si l'utilisateur annule le partage (AbortError), on ne lance pas de téléchargement forcé
+          if (!err || err.name !== "AbortError") {
+            window.location.href = attachmentUrl;
+          }
+        } finally {
+          shareBtn.disabled = false;
+          shareBtnLabel.textContent = originalText;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
